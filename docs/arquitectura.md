@@ -57,7 +57,7 @@ Migración `20261109010000_descubrir.sql` (D-10, D-11, D-12):
 
 Migración `20261109020000_coincidencias.sql`:
 
-- `matches`: una fila por pareja (el id menor en `user_a`). Solo la ven sus dos personas; nadie la escribe directamente.
+- `matches`: una fila por pareja (el id menor en `user_a`). Solo la ven sus dos personas; nadie la escribe directamente. Para Realtime se identifica por `realtime_id` (un uuid sin significado), así los borrados no revelan la pareja (S-9, [seguridad.md](seguridad.md)).
 - `swipe()` ahora devuelve si se creó una coincidencia: cuando es "me gusta" y la otra persona ya había dado "me gusta". Usa un candado por pareja para que dos "me gusta" simultáneos no la pierdan.
 - `can_see_profile()` también deja ver el perfil y las fotos de las propias coincidencias, aunque después cambien las preferencias de edad o distancia.
 - `my_matches()`: las coincidencias propias con nombre, edad, primera foto y fecha.

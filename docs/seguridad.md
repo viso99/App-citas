@@ -27,10 +27,15 @@ Qué defensas hay contra ataques, quién vigila y qué hallazgos se conocen. La 
 - Cabeceras de seguridad en `next.config.ts` (no se puede meter Zuvi en otra web, etc.).
 - `npm audit`: 0 fallos conocidos (se actualizó `vitest` a la 5, que tenía uno crítico; solo se usa en las pruebas).
 
+## Hallazgos arreglados
+
+- **S-9 · media · Revisión semanal 2026-11-29 · Los borrados de coincidencias se veían por Realtime.** Realtime no aplica RLS a los borrados y manda la identidad de la fila borrada; en `matches` era la pareja de ids, así que cualquiera con sesión podía enterarse de qué coincidencias se deshacían. **Arreglo:** migración `20261129000000_coincidencias_realtime.sql` (solo añade una columna `realtime_id` y cambia qué columnas viajan en los cambios; no borra ni cambia datos). [Verificado 2026-11-29] en PostgreSQL 16 local: un borrado solo lleva `realtime_id`, las actualizaciones (el "Leído") siguen llevando la fila completa y los mensajes se siguen borrando con la coincidencia. **Falta aplicarla en Supabase.**
+
 ## Hallazgos conocidos (sin arreglar)
 
 - **S-1 · baja · Modo viaje sin caducidad garantizada:** quien llame a Supabase directamente (sin la app) puede poner `profiles.travel_started_at` en el futuro para que el modo viaje no caduque a los 30 días, o poner unas coordenadas de viaje que no son de la lista de ciudades. Solo cambia dónde aparece esa misma persona. Arreglo propuesto: un disparador que ponga la fecha con `now()` y una comprobación de que la ciudad es de la lista. Necesita migración.
 - **S-2 · baja · "Activo hace poco" se puede falsear:** la persona puede cambiar su propio `last_active_at`. Mismo tipo de arreglo.
+- **S-10 · baja · La insignia de verificado sigue aunque se cambien las fotos:** `is_verified()` solo mira `verifications.verified_at`; quien se verificó puede cambiar después todas sus fotos (y borrar su selfie) y seguir con el sello y pasando el filtro de verificados. Arreglo propuesto: un disparador en `profile_photos` que quite la verificación al añadir o borrar fotos, y no dejar borrar el selfie mientras esté vigente. Necesita migración y es en parte de producto (si cambiar una foto debe obligar a verificarse otra vez).
 
 ## Lista de revisión (la usa el agente)
 
