@@ -32,7 +32,7 @@ Qué hay **realmente** en el repo. No es lo que el producto debe hacer: eso est�
 
 ## Seguridad
 
-**[Verificado 2026-11-19]** Agente revisor, revisión semanal, CodeQL, Dependabot y `npm audit` en la CI. Detalle y hallazgos conocidos en [seguridad.md](seguridad.md).
+**[Verificado 2026-11-19]** Agente revisor, revisión semanal, CodeQL, Dependabot y `npm audit` en la CI. **[Verificado 2026-12-06]** el servidor solo manda avisos a los servicios de avisos de los navegadores (S-13). Detalle y hallazgos conocidos en [seguridad.md](seguridad.md).
 
 ## Límites conocidos
 
