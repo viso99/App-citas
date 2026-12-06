@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
-import { pushPayload } from "@/lib/push";
+import { isAllowedPushEndpoint, pushPayload } from "@/lib/push";
 
 // Recordatorio de chats parados (D-40). Lo llama una vez al día la tarea programada de Vercel
 // (vercel.json), que manda la cabecera "Authorization: Bearer <CRON_SECRET>". Usa la clave
@@ -26,7 +26,10 @@ export async function GET(request: Request) {
   const { data, error } = await supabase.rpc("take_chat_reminders");
   if (error) return Response.json({ sent: 0, error: "No se pudieron leer los recordatorios." }, { status: 500 });
 
-  const rows = (data ?? []) as { other_id: string; endpoint: string; p256dh: string; auth: string }[];
+  // Solo direcciones de los servicios de avisos de los navegadores (S-13).
+  const rows = ((data ?? []) as { other_id: string; endpoint: string; p256dh: string; auth: string }[]).filter((r) =>
+    isAllowedPushEndpoint(r.endpoint),
+  );
   let sent = 0;
   await Promise.all(
     rows.map(async (r) => {

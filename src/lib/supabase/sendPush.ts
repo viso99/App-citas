@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import webpush from "web-push";
-import { pushPayload, type PushKind } from "@/lib/push";
+import { isAllowedPushEndpoint, pushPayload, type PushKind } from "@/lib/push";
 
 // Envía el aviso a los móviles de la otra persona (D-24). Si las claves no están configuradas
 // (variables VAPID en Vercel), no hace nada. Nunca hace fallar la acción que lo llama.
@@ -20,7 +20,7 @@ export async function sendPush(
     if (error || !data) return;
     const payload = JSON.stringify(pushPayload(kind, kind === "message" ? await myId(supabase) : otherId));
     await Promise.all(
-      (data as { endpoint: string; p256dh: string; auth: string }[]).map(async (t) => {
+      (data as { endpoint: string; p256dh: string; auth: string }[]).filter((t) => isAllowedPushEndpoint(t.endpoint)).map(async (t) => {
         try {
           await webpush.sendNotification(
             { endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } },

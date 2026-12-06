@@ -22,3 +22,4 @@ Están más o menos en el orden en que se van a necesitar. P-2 (qué lleva el pe
 | P-8 | **Modelo de negocio:** gratis, suscripción, pagos por funciones. Fuera de la primera versión, pero afecta el diseño a futuro. | Después de la primera versión |
 | P-9 | **Revisión legal profesional**, política de privacidad y condiciones de uso ([privacidad-y-legal.md](privacidad-y-legal.md)). | Antes de abrir a usuarios fuera del círculo de prueba |
 | P-10 | **Dónde se publica** la web y cuánto se puede gastar en servicios. | Antes de publicar |
+| P-11 | **Cada cuánto se puede cambiar la ubicación del móvil, el género y "a quién quieres conocer"** (S-11 y S-12 en [seguridad.md](seguridad.md)). Hoy no hay límite. | Antes de abrir a usuarios reales |
