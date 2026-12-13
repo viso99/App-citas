@@ -27,10 +27,17 @@ Qué defensas hay contra ataques, quién vigila y qué hallazgos se conocen. La 
 - Cabeceras de seguridad en `next.config.ts` (no se puede meter Zuvi en otra web, etc.).
 - `npm audit`: 0 fallos conocidos (se actualizó `vitest` a la 5, que tenía uno crítico; solo se usa en las pruebas).
 
+## Hallazgos arreglados
+
+- **S-16 · media · Revisión semanal 2026-12-13 · Se podía rehacer una coincidencia deshecha.** Al deshacer una coincidencia (o bloquear y luego desbloquear) los dos "me gusta" se quedaban, así que quien fue descartado podía llamar directamente a `swipe()` y la coincidencia, el chat y el acceso a las fotos volvían, con aviso a la otra persona. **Arreglo:** migración `20261213000000_coincidencias_deshechas.sql` (añade la tabla interna `ended_matches` y cambia `unmatch()`, `apply_block()` y `record_swipe()`; no borra ni cambia datos). Además `record_swipe()` solo dice "sí" si la coincidencia es nueva, para no repetir el aviso de coincidencia. [Verificado 2026-12-13] en PostgreSQL 16 local. **Falta aplicarla en Supabase.**
+
 ## Hallazgos conocidos (sin arreglar)
 
 - **S-1 · baja · Modo viaje sin caducidad garantizada:** quien llame a Supabase directamente (sin la app) puede poner `profiles.travel_started_at` en el futuro para que el modo viaje no caduque a los 30 días, o poner unas coordenadas de viaje que no son de la lista de ciudades. Solo cambia dónde aparece esa misma persona. Arreglo propuesto: un disparador que ponga la fecha con `now()` y una comprobación de que la ciudad es de la lista. Necesita migración.
 - **S-2 · baja · "Activo hace poco" se puede falsear:** la persona puede cambiar su propio `last_active_at`. Mismo tipo de arreglo.
+- **S-17 · baja · Avisos de mensaje repetidos:** quien acaba de escribir puede llamar muchas veces a `notifyMessage` (`src/app/chat/[id]/actions.ts`) durante 2 minutos y llenar de avisos el móvil de la otra persona. Arreglo: un límite por pareja. Puede necesitar migración.
+- **S-18 · baja · Fecha de nacimiento editable:** cada uno puede cambiar la suya en cualquier momento (siempre mayor de 18) con una llamada directa, y así entrar en filtros de edad ajenos. Es en parte de producto (si se puede cambiar después del registro).
+- **A revisar (privacidad):** las direcciones de avisos van a los servicios de avisos de los navegadores (Google, Apple, Mozilla, Microsoft) y eso no figura en [privacidad-y-legal.md](privacidad-y-legal.md). `ended_matches` tampoco entra en "Descargar mis datos".
 
 ## Lista de revisión (la usa el agente)
 

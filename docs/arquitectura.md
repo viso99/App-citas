@@ -102,6 +102,10 @@ Migración `20261111010000_control.sql` (D-21): `undo_pass()` borra un "paso" pr
 
 **[Verificado 2026-11-11]** en el PostgreSQL local: deshacer un "paso" devuelve el perfil a Descubrir y no deshace un "me gusta"; la lista de bloqueos solo la ve quien bloqueó y desbloquear devuelve el perfil a Descubrir; quien fue bloqueado no puede quitar el bloqueo; deshacer coincidencia borra la coincidencia y sus mensajes; sin sesión no se pueden llamar.
 
+Migración `20261213000000_coincidencias_deshechas.sql` (revisión de seguridad, S-16 en [seguridad.md](seguridad.md)): tabla interna `ended_matches` (una fila por pareja, RLS sin políticas, nadie la lee ni la escribe desde la app) que rellenan `unmatch()` y `apply_block()` cuando había coincidencia, más las coincidencias ya deshechas antes. `record_swipe()` no vuelve a crear una coincidencia de esa tabla y solo devuelve "sí" cuando la coincidencia es nueva.
+
+**[Verificado 2026-12-13]** en el PostgreSQL 16 local con todas las migraciones: tras deshacer, o bloquear y desbloquear, un nuevo "me gusta" (normal o con mensaje) no rehace la coincidencia; repetir un "me gusta" a una coincidencia que ya existe devuelve "no"; la tabla no se puede leer con sesión; las coincidencias deshechas de antes quedan apuntadas.
+
 Migración `20261111020000_chat_extras.sql` (D-22): `matches` entra en Realtime (para el "Leído"); `messages.image_path` y el texto puede ir vacío si hay foto; bucket privado `chat-photos` con reglas basadas en `is_my_chat_folder()`; `my_matches()` muestra "📷 Foto". `src/lib/supabase/chatPhotos.ts` borra las fotos de un chat antes de que desaparezca la coincidencia.
 
 **[Verificado 2026-11-11]** en el PostgreSQL local, aplicando todas las migraciones desde cero: mensaje con solo foto aceptado; vacío sin foto rechazado; foto de otra carpeta rechazada; un tercero no tiene acceso a la carpeta del chat; la lista muestra "📷 Foto".
