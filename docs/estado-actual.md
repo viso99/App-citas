@@ -34,6 +34,8 @@ Qué hay **realmente** en el repo. No es lo que el producto debe hacer: eso est�
 
 **[Verificado 2026-11-19]** Agente revisor, revisión semanal, CodeQL, Dependabot y `npm audit` en la CI. Detalle y hallazgos conocidos en [seguridad.md](seguridad.md).
 
+**[Verificado 2026-12-13]** Revisión semanal: una coincidencia deshecha ya no se puede rehacer (S-16). La migración `20261213000000_coincidencias_deshechas.sql` se probó en PostgreSQL local; **falta aplicarla en Supabase**.
+
 ## Límites conocidos
 
 - La app se llama **Zuvi** (D-15), pero todavía no tiene dominio, logo ni ícono propios (P-1).
